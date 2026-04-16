@@ -1,12 +1,14 @@
 # 🚀 DevOps Pipeline Project
 
+[![CI/CD Pipeline](https://github.com/sanskrutigade/devops-pipeline-project/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/sanskrutigade/devops-pipeline-project/actions/workflows/ci-cd.yml)
+
 > A college-level DevOps CI/CD pipeline demonstration using Python (Flask), Docker, and GitHub Actions.
 
 ---
 
 ## 📌 Project Overview
 
-This project demonstrates a complete DevOps pipeline for a simple Python Flask REST API. It covers version control, automated testing, code quality checks, containerization, and deployment — all orchestrated through a CI/CD pipeline.
+This project demonstrates a complete DevOps pipeline for a **To-Do REST API** built with Python Flask. It covers version control, automated testing, code quality checks, containerization, and deployment — all orchestrated through a CI/CD pipeline.
 
 ---
 
@@ -30,23 +32,19 @@ This project demonstrates a complete DevOps pipeline for a simple Python Flask R
 devops-pipeline-project/
 ├── app/
 │   ├── src/
-│   │   └── app.py                  # Flask application
-│   ├── tests/
-│   │   └── test_app.py             # Unit tests
-│   ├── requirements.txt            # Python dependencies
+│   │   └── app.py                  # Flask application (copied from root)
+│   ├── requirements.txt            # Python dependencies (copied from root)
 │   └── Dockerfile                  # Container definition
-├── .github/
-│   └── workflows/
-│       └── ci-cd.yml               # GitHub Actions CI/CD pipeline
+├── app.py                          # Flask application (main)
+├── test_app.py                     # Unit tests
+├── requirements.txt                # Python dependencies
+├── ci-cd.yml                       # GitHub Actions CI/CD pipeline
 ├── docker-compose.yml              # Multi-container setup
-├── docs/
-│   ├── ARCHITECTURE.md             # System architecture
-│   ├── SETUP.md                    # Setup instructions
-│   └── PIPELINE.md                 # Pipeline explanation
-├── agents/
-│   └── devops-agent.md             # DevOps agent role definitions
-├── skills/
-│   └── pipeline-skills.md          # Reusable pipeline skills
+├── ARCHITECTURE.md                 # System architecture
+├── SETUP.md                        # Setup instructions
+├── PIPELINE.md                     # Pipeline explanation
+├── devops-agent.md                 # DevOps agent role definitions
+├── pipeline-skills.md              # Reusable pipeline skills
 ├── requirements.md                 # Project requirements
 ├── strategy.md                     # Pipeline strategy
 └── README.md                       # This file
@@ -64,9 +62,8 @@ devops-pipeline-project/
 ### Run Locally (without Docker)
 
 ```bash
-cd app
 pip install -r requirements.txt
-python src/app.py
+python app.py
 ```
 
 Visit: `http://localhost:5000`
@@ -82,20 +79,59 @@ Visit: `http://localhost:5000`
 ### Run Tests
 
 ```bash
-cd app
 pip install -r requirements.txt
-pytest tests/ -v
+pytest test_app.py -v
 ```
 
 ---
 
 ## 🔗 API Endpoints
 
-| Method | Endpoint   | Description              |
-|--------|------------|--------------------------|
-| GET    | `/`        | Welcome message          |
-| GET    | `/health`  | Health check status      |
-| GET    | `/info`    | App version and metadata |
+| Method | Endpoint        | Description              |
+|--------|-----------------|--------------------------|
+| GET    | `/`             | Welcome message          |
+| GET    | `/health`       | Health check status      |
+| GET    | `/info`         | App version and metadata |
+| GET    | `/todos`        | List all to-dos          |
+| POST   | `/todos`        | Create a new to-do       |
+| GET    | `/todos/:id`    | Get a specific to-do     |
+| PUT    | `/todos/:id`    | Update a to-do           |
+| DELETE | `/todos/:id`    | Delete a to-do           |
+
+---
+
+## 📌 Usage Examples
+
+### Create a To-Do
+```bash
+curl -X POST http://localhost:5000/todos \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Build DevOps pipeline", "description": "Complete the project"}'
+```
+
+### List all To-Dos
+```bash
+curl http://localhost:5000/todos
+```
+
+### Get a specific To-Do
+```bash
+curl http://localhost:5000/todos/1
+```
+
+### Update a To-Do
+```bash
+curl -X PUT http://localhost:5000/todos/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Updated title", "completed": true}'
+```
+
+### Delete a To-Do
+```bash
+curl -X DELETE http://localhost:5000/todos/1
+```
+
+---
 
 ---
 

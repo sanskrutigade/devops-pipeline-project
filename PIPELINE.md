@@ -35,7 +35,13 @@ Developer pushes code to GitHub
              │ passes
              ▼
   ┌──────────────────────┐
-  │   STAGE 4: DEPLOY    │  ← App is deployed via Docker Compose
+  │  STAGE 4: PUBLISH    │  ← Docker image is pushed to GHCR
+  │   Tool: Docker       │
+  └──────────┬───────────┘
+             │ passes
+             ▼
+  ┌──────────────────────┐
+  │   STAGE 5: DEPLOY    │  ← App is deployed via Docker Compose
   │   Tool: Docker       │     (only on main branch)
   │         Compose      │
   └──────────────────────┘
@@ -57,7 +63,7 @@ Developer pushes code to GitHub
 
 **Command used:**
 ```bash
-flake8 src/ tests/ --max-line-length=100 --statistics
+flake8 app.py test_app.py --max-line-length=100 --statistics
 ```
 
 **Outcome:** If any file has style violations, the pipeline stops here. No tests run.
@@ -80,7 +86,7 @@ flake8 src/ tests/ --max-line-length=100 --statistics
 
 **Command used:**
 ```bash
-pytest tests/ -v --cov=src --cov-report=term-missing --cov-fail-under=80
+pytest test_app.py -v --cov=app --cov-report=term-missing --cov-fail-under=80
 ```
 
 ---
@@ -100,7 +106,23 @@ Every build is uniquely traceable back to the exact commit that produced it. Thi
 
 ---
 
-### 🚀 Stage 4: Deploy
+### 📦 Stage 4: Publish
+
+**Purpose:** Push the verified Docker image to a container registry so it can be deployed and shared.
+
+**Tool:** `docker/login-action` + `docker push`
+
+**What happens:**
+- Log in to GitHub Container Registry (`ghcr.io`)
+- Tag the locally built image for GHCR
+- Push both `latest` and SHA-tagged images
+
+**Why publish?**
+Publishing the image captures the build artifact in a registry, enabling traceable releases and easier deployment.
+
+---
+
+### 🚀 Stage 5: Deploy
 
 **Purpose:** Start the application in the target environment.
 
@@ -124,8 +146,12 @@ test:
 build:
   needs: test  # only runs if tests pass
 
-deploy:
+publish:
   needs: build # only runs if build passes
+  if: github.ref == 'refs/heads/main'  # only on main branch
+
+deploy:
+  needs: publish # only runs if publish passes
   if: github.ref == 'refs/heads/main'  # only on main branch
 ```
 
@@ -137,7 +163,7 @@ This is the **fail-fast** principle: problems are caught at the earliest and che
 
 | Event                  | Stages That Run          |
 |------------------------|--------------------------|
-| Push to `main`         | Lint → Test → Build → Deploy |
+| Push to `main`         | Lint → Test → Build → Publish → Deploy |
 | Push to `develop`      | Lint → Test → Build (no deploy) |
 | PR to `main`           | Lint → Test → Build (no deploy) |
 | Push to feature branch | No pipeline runs         |
